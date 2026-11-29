@@ -1283,6 +1283,237 @@ canvas{
 }
 .sysFoot button{flex:1;height:36px;font-size:12px}
 .sysNote{font-size:11px;color:var(--text-sub);line-height:1.45;margin:0}
+
+/* ==========================================
+   貫通キャラ向けルート検索 UI
+   ========================================== */
+#bottomRow{
+  grid-template-columns:40px 54px 54px 78px 1fr;
+}
+#pierceBtn{
+  width:100%;min-width:0;height:42px;
+  padding:0 5px;
+  font-size:11.5px;
+  gap:3px;
+  white-space:nowrap;
+  background:rgba(168,85,247,.16);
+  border-color:rgba(192,132,252,.42);
+  color:#e9d5ff;
+}
+#pierceBtn:active{
+  background:rgba(168,85,247,.32);
+  border-color:#c084fc;
+}
+#pierceBtn.active{
+  background:rgba(168,85,247,.34);
+  border-color:#c084fc;
+  color:#fff;
+  box-shadow:0 0 12px rgba(168,85,247,.38);
+}
+.pierceBadge{
+  position:absolute;
+  top:-5px;right:-5px;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:17px;height:17px;padding:0 4px;
+  border-radius:999px;
+  background:#a855f7;
+  border:1.5px solid var(--surface);
+  color:#fff;
+  font-size:10px;font-weight:800;line-height:1;
+  pointer-events:none;
+}
+.pierceBadge[hidden]{display:none!important}
+@media(max-width:430px){
+  #bottomRow{grid-template-columns:36px 46px 46px 68px 1fr;gap:4px}
+  #pierceBtn{height:40px;font-size:10.5px;padding:0 3px;gap:2px}
+}
+
+/* 貫通ルート検索フローティングツールバー */
+#pierceToolbar{
+  display:none;
+  position:fixed;
+  top:max(10px,env(safe-area-inset-top));
+  left:50%;
+  transform:translateX(-50%);
+  z-index:31;
+  width:min(96vw,520px);
+  background:rgba(24,27,34,.95);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(192,132,252,.45);
+  border-radius:14px;
+  padding:8px 10px;
+  box-shadow:0 12px 32px rgba(0,0,0,.6);
+  flex-direction:column;
+  gap:6px;
+}
+#pierceToolbar.open{display:flex}
+.pierceBarTop{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+}
+.pierceBarTitle{
+  font-size:11.5px;font-weight:700;color:#d8b4fe;
+  display:flex;align-items:center;gap:6px;
+}
+.pierceAddGrid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:5px;
+}
+.pierceAddGrid button{
+  height:33px;padding:0 4px;font-size:11px;border-radius:8px;white-space:nowrap;
+}
+.pierceActionRow{
+  display:grid;
+  grid-template-columns:1fr .85fr .85fr 1.3fr .75fr;
+  gap:5px;
+}
+.pierceActionRow button{
+  height:33px;padding:0 5px;font-size:11.5px;border-radius:8px;white-space:nowrap;
+}
+.pierceRunBtn{
+  background:linear-gradient(135deg,#9333ea,#6366f1)!important;
+  border-color:#c4b5fd!important;
+  color:#fff!important;
+}
+.pierceSelBar{
+  display:none;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  padding-top:6px;
+  border-top:1px solid var(--border);
+  font-size:11px;
+  color:var(--text-sub);
+}
+.pierceSelBar.show{display:flex}
+.pierceSelBar label{
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+}
+.pierceSelBar input[type="range"]{
+  width:78px;
+  accent-color:#a855f7;
+  touch-action:pan-x;
+}
+.pierceSelBar button{
+  height:27px;padding:0 8px;font-size:11px;border-radius:7px;
+}
+.pierceAvoidOn{
+  background:rgba(239,68,68,.28)!important;
+  border-color:#f87171!important;
+  color:#fecaca!important;
+}
+#pierceZoomResetBtn,#pierceDotModeBtn{
+  height:24px;
+  padding:0 7px;
+  font-size:10.5px;
+  border-radius:999px;
+  background:rgba(255,255,255,.08);
+  border:1px solid var(--border);
+  color:var(--text-sub);
+  font-variant-numeric:tabular-nums;
+}
+#pierceZoomResetBtn.zoomed,#pierceDotModeBtn.is-dot{
+  background:rgba(168,85,247,.25);
+  border-color:#c084fc;
+  color:#f3e8ff;
+}
+
+/* 貫通検索：条件設定＆結果モーダル */
+#pierceModal{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:60;
+  background:rgba(6,8,12,.72);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+  touch-action:manipulation;
+}
+#pierceModal.open{display:flex}
+.pierceCard{
+  width:min(96vw,520px);
+  max-height:88vh;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  background:var(--surface);
+  border:1px solid var(--border-strong);
+  border-radius:16px;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  box-shadow:0 20px 50px rgba(0,0,0,.65);
+}
+.pierceCardHeader{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.pierceCardHeader h3{
+  margin:0;font-size:15px;color:#e9d5ff;
+}
+.pierceSection{
+  background:var(--well);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.pierceSectionTitle{
+  font-size:12px;font-weight:700;color:#c4b5fd;
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+}
+.pierceRow{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;
+}
+.pierceRow label{
+  display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-sub);
+}
+.pierceRow select,.pierceRow input[type="number"]{
+  background:var(--surface-2);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:7px;
+  height:32px;
+  padding:0 8px;
+  font-size:12px;
+  touch-action:manipulation;
+}
+.pierceCondList,.pierceResultList{
+  display:flex;flex-direction:column;gap:6px;
+}
+.pierceCondItem,.pierceResultItem{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:7px 9px;
+  font-size:12px;
+}
+.pierceCondActions{
+  display:inline-flex;align-items:center;gap:4px;flex-shrink:0;
+}
+.pierceCondActions button{
+  height:26px;padding:0 7px;font-size:11px;border-radius:6px;
+}
+.pierceResultItem{cursor:pointer}
+.pierceResultItem.active{
+  border-color:#c084fc;
+  background:rgba(168,85,247,.22);
+}
+.pierceResultMeta{display:flex;flex-direction:column;gap:2px}
+.pierceResultMain{font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.pierceResultSub{font-size:11px;color:var(--text-sub);font-variant-numeric:tabular-nums}
+.pierceNote{
+  font-size:11px;line-height:1.5;color:var(--text-sub);
+  background:rgba(255,255,255,.04);border-radius:8px;padding:8px 10px;margin:0;
+}
+
 </style>
 </head>
 <body>
@@ -1314,6 +1545,93 @@ canvas{
       <span>クエスト保存・読込</span>
       <span id="presetCountMini" class="presetMiniCount" hidden>0</span>
     </button>
+  </div>
+</div>
+
+<!-- 貫通ルート検索用フローティングツールバー -->
+<div id="pierceToolbar" role="region" aria-label="貫通ルート検索ツールバー">
+  <div class="pierceBarTop">
+    <span class="pierceBarTitle">貫通検索（実線:本体 / 破線:キャラ半径加算）</span>
+    <div class="blockBarRightMeta">
+      <button id="pierceDotModeBtn" type="button" title="円・楕円近似とドット円近似を切替">近似:円楕円</button>
+      <button id="pierceZoomResetBtn" type="button" title="タップで等倍リセット">1.0x</button>
+    </div>
+  </div>
+  <div class="pierceAddGrid">
+    <button id="pAddBoss" type="button" style="border-color:rgba(239,68,68,.55);color:#fecaca">＋ボス</button>
+    <button id="pAddMob" type="button" style="border-color:rgba(245,158,11,.55);color:#fde68a">＋雑魚</button>
+    <button id="pAddWeak" type="button" style="border-color:rgba(250,204,21,.6);color:#fef08a">＋弱点</button>
+    <button id="pAddInnerWeak" type="button" style="border-color:rgba(236,72,153,.6);color:#fbcfe8">＋内部弱</button>
+    <button id="pAddMine" type="button" style="border-color:rgba(34,211,238,.6);color:#a5f3fc">＋地雷</button>
+  </div>
+  <div class="pierceActionRow">
+    <button id="pCondOpenBtn" type="button">条件・誤差</button>
+    <button id="pDelSelBtn" type="button">- 削除</button>
+    <button id="pClearBtn" type="button">全消去</button>
+    <button id="pSearchRunBtn" type="button" class="pierceRunBtn">1024方向検索</button>
+    <button id="pDoneBtn" type="button" style="background:var(--accent);border-color:rgba(147,197,253,.45);color:#fff">完了</button>
+  </div>
+  <div id="pierceSelBar" class="pierceSelBar">
+    <span id="pSelName" style="font-weight:700;color:#fff"></span>
+    <label id="pRxWrap">幅 <input id="pRxSlider" type="range" min="16" max="240" step="1"></label>
+    <label id="pRyWrap">縦 <input id="pRySlider" type="range" min="16" max="240" step="1"></label>
+    <button id="pCircleSyncBtn" type="button" title="横幅に合わせて正円化">正円</button>
+    <button id="pAvoidToggleBtn" type="button">避ける:OFF</button>
+  </div>
+</div>
+
+<!-- 貫通ルート検索：条件設定・誤差検査・結果モーダル -->
+<div id="pierceModal" aria-hidden="true">
+  <div class="pierceCard">
+    <div class="pierceCardHeader">
+      <h3>貫通ルート検索（条件・誤差検査・候補）</h3>
+      <button id="pModalCloseBtn" type="button" style="height:32px;padding:0 10px">閉じる</button>
+    </div>
+
+    <div class="pierceSection">
+      <div class="pierceSectionTitle">
+        <span>達成条件（上から順に達成）</span>
+        <button id="pCondAddBtn" type="button" style="height:26px;padding:0 8px;font-size:11px;background:rgba(168,85,247,.25);border-color:#c084fc;color:#f3e8ff">＋条件追加</button>
+      </div>
+      <div class="pierceRow">
+        <select id="pCondTargetSelect" style="flex:1;min-width:130px"></select>
+        <select id="pCondMineMode">
+          <option value="any">通常接触（地雷不問）</option>
+          <option value="withMine">地雷所持で接触（消費）</option>
+        </select>
+      </div>
+      <div id="pCondList" class="pierceCondList"></div>
+    </div>
+
+    <div class="pierceSection">
+      <div class="pierceSectionTitle">
+        <span>誤差検査・探索設定</span>
+        <span style="font-size:10.5px;color:var(--text-sub)">現在のカーソル位置・反射数・ブロック判定を使用</span>
+      </div>
+      <div class="pierceRow">
+        <label>前後角度 ±<input id="pErrStepsInput" type="number" min="0" max="8" value="2" style="width:52px">段</label>
+        <label>始点9点ズレ <input id="pErrOffsetInput" type="number" min="0" max="40" value="8" style="width:56px">px</label>
+        <label>初期地雷 <input id="pInitMinesInput" type="number" min="0" max="4" value="0" style="width:48px">個</label>
+      </div>
+      <div class="pierceRow" style="justify-content:space-between">
+        <span id="pSearchSummary" style="font-size:11.5px;color:#c4b5fd">未検索</span>
+        <button id="pModalRunBtn" type="button" class="pierceRunBtn" style="height:34px;padding:0 14px">1024方向を検索</button>
+      </div>
+    </div>
+
+    <div class="pierceSection">
+      <div class="pierceSectionTitle">
+        <span>検索候補（成立数優先／同率は移動距離優先）</span>
+        <button id="pClearResultBtn" type="button" style="height:24px;padding:0 7px;font-size:10.5px">表示解除</button>
+      </div>
+      <div id="pResultList" class="pierceResultList"></div>
+    </div>
+
+    <p class="pierceNote">
+      ※ボス・雑魚敵・弱点・地雷を画像上に配置します（「内部弱点」は敵本体＋内部弱点の2判定を作成、地雷は固定サイズ）。判定は手動配置した円・楕円（またはドット円近似）にキャラの接触半径を加えた近似です。<br>
+      ※地雷は最大4個まで持ち、敵本体・弱点への接触時に1個ずつ消費します。同じ地雷は拾い直さず、同じ判定の内側にいる間も重複接触にしません。最後の条件まで「避ける」設定の対象に触れる経路を除外します。<br>
+      ※誤差検査は前後指定段数の角度と始点9位置（中心・上下左右・斜め）の組み合わせで行い、成立数が多い候補を優先、同率なら移動距離が短い候補を優先します。<strong>成立数は実機での成功確率ではありません。</strong>
+    </p>
   </div>
 </div>
 
@@ -1369,6 +1687,12 @@ canvas{
     <button id="flipVBtn" type="button" aria-label="角度を上下反転" title="角度を上下反転">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 7 12 3 16 7"/><polyline points="8 17 12 21 16 17"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
       <span>上下</span>
+    </button>
+
+    <button id="pierceBtn" type="button" aria-pressed="false" aria-label="貫通ルート検索" title="貫通キャラ向けルート検索">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><polyline points="8 11 11 14 15 9"/></svg>
+      <span>貫通検索</span>
+      <span id="pierceCountBadge" class="pierceBadge" hidden>0</span>
     </button>
 
     <button id="voiceBtn" type="button">
@@ -1786,11 +2110,18 @@ file.onchange=e=>{
      window._cursorRelY=cursor.y/prevH;
    }
    imgW=photo.naturalWidth; imgH=photo.naturalHeight;
-   if(prevW>0 && prevH>0 && blocks.length){
+   if(prevW>0 && prevH>0){
      const sx=imgW/prevW, sy=imgH/prevH;
-     blocks.forEach(blk=>{
-       blk.x*=sx; blk.y*=sy; blk.w*=sx; blk.h*=sy;
-     });
+     if(blocks.length){
+       blocks.forEach(blk=>{
+         blk.x*=sx; blk.y*=sy; blk.w*=sx; blk.h*=sy;
+       });
+     }
+     if(typeof pierceEntities!=='undefined' && pierceEntities.length){
+       pierceEntities.forEach(ent=>{
+         ent.x*=sx; ent.y*=sy; ent.rx*=sx; ent.ry*=sy;
+       });
+     }
    }
    stage.hidden=false;
    empty.hidden=true;
@@ -2014,7 +2345,7 @@ function updateBlockCollisionUI(){
    blockCollisionToggleBtn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
  }
  if(blockCollisionPill && blockCollisionPillText){
-   const shouldShow = !blockMode && blocks.length > 0 && !stage.hidden;
+   const shouldShow = !blockMode && !(typeof pierceMode!=='undefined' && pierceMode) && blocks.length > 0 && !stage.hidden;
    blockCollisionPill.classList.toggle('show', shouldShow);
    blockCollisionPill.classList.toggle('is-off', !isOn);
    blockCollisionPill.setAttribute('aria-pressed', isOn ? 'true' : 'false');
@@ -2338,6 +2669,7 @@ function resetStageZoom(){
 }
 
 function setBlockMode(on){
+ if(on && typeof setPierceMode==='function' && pierceMode) setPierceMode(false);
  blockMode = !!on;
  const btn=document.getElementById('blockBtn');
  const bar=document.getElementById('blockToolbar');
@@ -2746,7 +3078,9 @@ function draw(){
  ctx.clearRect(0,0,imgW,imgH);
  const b=bounds();
  drawBlocks(b);
+ if(typeof drawPierceEntities==='function') drawPierceEntities(b);
  drawReflection(b);
+ if(typeof drawPierceOverlay==='function') drawPierceOverlay(b);
  drawCursor(b);
 }
 
@@ -3166,9 +3500,14 @@ function nearestArm(p){
 
 cv.addEventListener('pointerdown',e=>{
  if(stage.hidden)return;
- if(blockMode && blockPinchActive)return;
+ if((blockMode && blockPinchActive) || (typeof pierceMode!=='undefined' && pierceMode && piercePinchActive))return;
  cv.setPointerCapture(e.pointerId);
  const p=pos(e);
+
+ if(typeof pierceMode!=='undefined' && pierceMode){
+   handlePiercePointerDown(e, p);
+   return;
+ }
 
  if(blockMode){
    // 1. まず選択中ブロックの4つ角の取っ手線を優先して掴めるようにする
@@ -3257,6 +3596,10 @@ cv.addEventListener('pointerdown',e=>{
 });
 
 cv.addEventListener('pointermove',e=>{
+ if(typeof pierceMode!=='undefined' && pierceMode){
+   handlePiercePointerMove(e);
+   return;
+ }
  if(blockMode){
    if(blockPinchActive)return;
    // 拡大中の1本指パン移動
@@ -3355,6 +3698,10 @@ function updateAngleUI(){
 })();
 
 function end(e){
+ if(typeof pierceMode!=='undefined' && pierceMode){
+   handlePiercePointerUp(e);
+   return;
+ }
  if(blockMode){
    if(blockPanActive && (!e || e.pointerId===blockPanPointerId)){
      const wasTap = !blockPanMoved;
@@ -3441,6 +3788,10 @@ function touchMid(a,b){return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)
 // ・blockMode 時：2本指ピンチ拡大＆2本指パン移動に対応（拡大中の1本指パン移動は pointer イベントで処理）
 cv.addEventListener('touchstart',e=>{
  e.preventDefault();
+ if(typeof pierceMode!=='undefined' && pierceMode){
+   handlePierceTouchStart(e);
+   return;
+ }
  if(blockMode){
    if(e.touches.length>=2){
      // 直前に1本指目でブロックを誤ドラッグしていたら元の位置へ戻す
@@ -3469,6 +3820,10 @@ cv.addEventListener('touchstart',e=>{
 
 cv.addEventListener('touchmove',e=>{
  e.preventDefault();
+ if(typeof pierceMode!=='undefined' && pierceMode){
+   handlePierceTouchMove(e);
+   return;
+ }
  if(blockMode && blockPinchActive && e.touches.length>=2){
    const d=touchDist(e.touches[0],e.touches[1]);
    const mid=touchMid(e.touches[0],e.touches[1]);
@@ -3497,6 +3852,10 @@ cv.addEventListener('touchmove',e=>{
 
 cv.addEventListener('touchend',e=>{
  e.preventDefault();
+ if(typeof pierceMode!=='undefined' && pierceMode){
+   handlePierceTouchEnd(e);
+   return;
+ }
  if(blockMode && e.touches.length===0){
    blockPinchActive=false;
    blockPanActive=false;
@@ -3505,6 +3864,10 @@ cv.addEventListener('touchend',e=>{
 },{passive:false});
 
 cv.addEventListener('touchcancel',e=>{
+ if(typeof pierceMode!=='undefined' && pierceMode){
+   handlePierceTouchEnd(e);
+   return;
+ }
  if(blockMode && e.touches.length===0){
    blockPinchActive=false;
    blockPanActive=false;
@@ -3514,7 +3877,7 @@ cv.addEventListener('touchcancel',e=>{
 
 // iOSテキスト選択・拡大鏡のグローバル抑止（入力欄フォーカス時のみ許可）
 function isEditableTarget(el){
- return !!(el && (el.tagName==='INPUT' || el.tagName==='TEXTAREA' || el.isContentEditable));
+ return !!(el && (el.tagName==='INPUT' || el.tagName==='TEXTAREA' || el.tagName==='SELECT' || el.isContentEditable));
 }
 document.addEventListener('selectstart',e=>{
  if(!isEditableTarget(e.target)) e.preventDefault();
@@ -4476,6 +4839,900 @@ if(existingVoiceSaveBtn){
   }
  });
 }
+
+// ==========================================
+// 貫通キャラ向けルート検索（1024方向・地雷最大4個・9点×角度誤差検査）
+// ==========================================
+let pierceMode = false;
+let pierceEntities = []; // {id, type:'boss'|'mob'|'weak'|'mine', label, x, y, rx, ry, avoid, fixedSize, groupId}
+let pierceNextId = 1;
+let pierceSelectedId = null;
+let pierceDraggingId = null;
+let pierceDragOffsetX = 0, pierceDragOffsetY = 0;
+let pierceDragSnap = null;
+let piercePinchActive = false;
+let piercePanActive = false, piercePanPointerId = null;
+let piercePanStartX = 0, piercePanStartY = 0, piercePanBaseX = 0, piercePanBaseY = 0, piercePanMoved = false;
+let pierceDotApprox = false; // ドット円階段近似ON/OFF
+let pierceConditions = [];   // {id, targetId, requireMine:boolean}
+let pierceNextCondId = 1;
+let pierceResults = [];
+let pierceActiveResultIdx = -1;
+
+// 地雷の固定サイズ（基準ステージ内幅 1057 に対する接触半径近似）
+const MONST_MINE_FIXED_RADIUS_BASE = 28;
+const PIERCE_DOT_CELL_BASE = 14;
+
+const pierceBtn = document.getElementById('pierceBtn');
+const pierceToolbar = document.getElementById('pierceToolbar');
+const pierceCountBadge = document.getElementById('pierceCountBadge');
+const pierceSelBar = document.getElementById('pierceSelBar');
+const pierceModal = document.getElementById('pierceModal');
+const pierceZoomResetBtn = document.getElementById('pierceZoomResetBtn');
+const pierceDotModeBtn = document.getElementById('pierceDotModeBtn');
+const pSelName = document.getElementById('pSelName');
+const pRxWrap = document.getElementById('pRxWrap');
+const pRyWrap = document.getElementById('pRyWrap');
+const pRxSlider = document.getElementById('pRxSlider');
+const pRySlider = document.getElementById('pRySlider');
+const pCircleSyncBtn = document.getElementById('pCircleSyncBtn');
+const pAvoidToggleBtn = document.getElementById('pAvoidToggleBtn');
+const pCondTargetSelect = document.getElementById('pCondTargetSelect');
+const pCondMineMode = document.getElementById('pCondMineMode');
+const pCondList = document.getElementById('pCondList');
+const pResultList = document.getElementById('pResultList');
+const pSearchSummary = document.getElementById('pSearchSummary');
+const pSearchRunBtn = document.getElementById('pSearchRunBtn');
+const pModalRunBtn = document.getElementById('pModalRunBtn');
+
+function getMineFixedRadius(b){
+  const s = (b.r - b.l) / 1057;
+  return MONST_MINE_FIXED_RADIUS_BASE * s;
+}
+
+function getPierceEntityEffectiveRadii(ent, b){
+  const hitR = getBallHitRadius(b);
+  if(ent.type === 'mine'){
+    const r = getMineFixedRadius(b);
+    return { rx: r + hitR, ry: r + hitR, baseRx: r, baseRy: r };
+  }
+  return { rx: ent.rx + hitR, ry: ent.ry + hitR, baseRx: ent.rx, baseRy: ent.ry };
+}
+
+function buildPreparedPierceEntities(b){
+  const s = (b.r - b.l) / 1057;
+  const cell = Math.max(2, PIERCE_DOT_CELL_BASE * s);
+  const dotMode = pierceDotApprox;
+  const pad = dotMode ? cell : 0;
+  return pierceEntities.map(ent => {
+    const eff = getPierceEntityEffectiveRadii(ent, b);
+    return {
+      id: ent.id,
+      type: ent.type,
+      label: ent.label,
+      avoid: !!ent.avoid,
+      x: ent.x,
+      y: ent.y,
+      rx: eff.rx,
+      ry: eff.ry,
+      invRx: 1 / Math.max(1e-4, eff.rx),
+      invRy: 1 / Math.max(1e-4, eff.ry),
+      minX: ent.x - eff.rx - pad,
+      maxX: ent.x + eff.rx + pad,
+      minY: ent.y - eff.ry - pad,
+      maxY: ent.y + eff.ry + pad,
+      dotMode,
+      cell
+    };
+  });
+}
+
+function isPointInPreparedEntity(px, py, pe){
+  if(px < pe.minX || px > pe.maxX || py < pe.minY || py > pe.maxY) return false;
+  let dx = px - pe.x;
+  let dy = py - pe.y;
+  if(pe.dotMode){
+    dx = Math.round(dx / pe.cell) * pe.cell;
+    dy = Math.round(dy / pe.cell) * pe.cell;
+  }
+  const nx = dx * pe.invRx;
+  const ny = dy * pe.invRy;
+  return (nx * nx + ny * ny) <= 1.0;
+}
+
+function updatePierceBadge(){
+  if(!pierceCountBadge) return;
+  pierceCountBadge.textContent = String(pierceEntities.length);
+  pierceCountBadge.hidden = pierceEntities.length === 0;
+}
+
+function updatePierceZoomBadge(){
+  if(!pierceZoomResetBtn) return;
+  const isZoomed = zoomScale > 1.02 || Math.abs(panX) > 2 || Math.abs(panY) > 2;
+  pierceZoomResetBtn.textContent = isZoomed ? `${zoomScale.toFixed(1)}x ↺` : '1.0x';
+  pierceZoomResetBtn.classList.toggle('zoomed', isZoomed);
+}
+
+function updatePierceSelectedUI(){
+  const ent = pierceEntities.find(e => e.id === pierceSelectedId);
+  if(!ent || !pierceMode){
+    pierceSelBar.classList.remove('show');
+    return;
+  }
+  pierceSelBar.classList.add('show');
+  pSelName.textContent = ent.label;
+  const b = bounds();
+  const s = (b.r - b.l) / 1057;
+  const isMine = ent.type === 'mine';
+  pRxWrap.style.display = isMine ? 'none' : '';
+  pRyWrap.style.display = isMine ? 'none' : '';
+  pCircleSyncBtn.style.display = isMine ? 'none' : '';
+  if(!isMine){
+    pRxSlider.value = String(Math.round(ent.rx / s));
+    pRySlider.value = String(Math.round(ent.ry / s));
+  }
+  pAvoidToggleBtn.textContent = ent.avoid ? '避ける:ON' : '避ける:OFF';
+  pAvoidToggleBtn.classList.toggle('pierceAvoidOn', !!ent.avoid);
+}
+
+function setPierceMode(on){
+  if(on && blockMode) setBlockMode(false);
+  pierceMode = !!on;
+  pierceBtn.classList.toggle('active', pierceMode);
+  pierceBtn.setAttribute('aria-pressed', pierceMode ? 'true' : 'false');
+  pierceToolbar.classList.toggle('open', pierceMode);
+  if(!pierceMode){
+    pierceDraggingId = null;
+    pierceDragSnap = null;
+    piercePinchActive = false;
+    piercePanActive = false;
+    piercePanPointerId = null;
+    piercePanMoved = false;
+    if(zoomScale !== 1 || panX !== 0 || panY !== 0) resetStageZoom();
+  }else if(pierceSelectedId === null && pierceEntities.length){
+    pierceSelectedId = pierceEntities[pierceEntities.length - 1].id;
+  }
+  updatePierceSelectedUI();
+  updatePierceZoomBadge();
+  updateBlockCollisionUI();
+  draw();
+}
+
+function nextLabelForType(type){
+  const prefix = { boss:'ボス', mob:'雑魚', weak:'弱点', mine:'地雷' }[type] || '対象';
+  const used = new Set(pierceEntities.filter(e => e.type === type).map(e => e.label));
+  let idx = 1;
+  while(used.has(`${prefix}${idx}`) || used.has(`${prefix}${idx}(本体)`) || used.has(`${prefix}${idx}(内部)`)) idx++;
+  return `${prefix}${idx}`;
+}
+
+function addPierceEntity(kind){
+  if(stage.hidden || !imgW) return;
+  const b = bounds();
+  const s = (b.r - b.l) / 1057;
+  const cx = (b.l + b.r) / 2;
+  const cy = (b.t + b.b) / 2;
+  const jitter = ((pierceEntities.length % 5) - 2) * 22 * s;
+
+  if(kind === 'innerWeak'){
+    // 「内部弱点」は敵本体＋内部弱点の2判定を同心生成
+    const gid = Date.now() + Math.random();
+    const body = {
+      id: pierceNextId++, type: 'boss', label: nextLabelForType('boss') + '(本体)',
+      x: cx + jitter, y: cy - 60 * s, rx: 108 * s, ry: 108 * s,
+      avoid: false, fixedSize: false, groupId: gid
+    };
+    const weak = {
+      id: pierceNextId++, type: 'weak', label: nextLabelForType('weak') + '(内部)',
+      x: body.x, y: body.y, rx: 36 * s, ry: 36 * s,
+      avoid: false, fixedSize: false, groupId: gid
+    };
+    pierceEntities.push(body, weak);
+    pierceSelectedId = weak.id;
+    showMenuToast('内部弱点を追加：', '本体＋弱点の2判定を作成', true);
+  }else{
+    const defaults = {
+      boss: { rx: 108 * s, ry: 108 * s, fixedSize: false },
+      mob:  { rx: 66 * s,  ry: 66 * s,  fixedSize: false },
+      weak: { rx: 36 * s,  ry: 36 * s,  fixedSize: false },
+      mine: { rx: getMineFixedRadius(b), ry: getMineFixedRadius(b), fixedSize: true }
+    }[kind];
+    const ent = {
+      id: pierceNextId++, type: kind, label: nextLabelForType(kind),
+      x: cx + jitter, y: cy - 35 * s + jitter * 0.45,
+      rx: defaults.rx, ry: defaults.ry,
+      avoid: false, fixedSize: defaults.fixedSize, groupId: null
+    };
+    pierceEntities.push(ent);
+    pierceSelectedId = ent.id;
+  }
+  pierceActiveResultIdx = -1;
+  updatePierceBadge();
+  updatePierceSelectedUI();
+  refreshPierceCondUI();
+  draw();
+}
+
+function removePierceEntity(id){
+  pierceEntities = pierceEntities.filter(e => e.id !== id);
+  pierceConditions = pierceConditions.filter(c => c.targetId !== id);
+  if(pierceSelectedId === id){
+    pierceSelectedId = pierceEntities.length ? pierceEntities[pierceEntities.length - 1].id : null;
+  }
+  pierceActiveResultIdx = -1;
+  updatePierceBadge();
+  updatePierceSelectedUI();
+  refreshPierceCondUI();
+  draw();
+}
+
+// ------------------------------------------
+// 描画（本体＋キャラ半径加算の破線近似）
+// ------------------------------------------
+function drawEllipseOrDotPath(cx, cy, rx, ry, b){
+  ctx.beginPath();
+  if(!pierceDotApprox){
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    return;
+  }
+  const s = (b.r - b.l) / 1057;
+  const cell = Math.max(2, PIERCE_DOT_CELL_BASE * s);
+  const rows = Math.ceil(ry / cell);
+  for(let j = -rows; j <= rows; j++){
+    const y = j * cell;
+    const t = 1 - (y * y) / (ry * ry);
+    if(t < 0) continue;
+    const w = Math.floor(rx * Math.sqrt(t) / cell) * cell;
+    ctx.rect(cx - w - cell * 0.5, cy + y - cell * 0.5, (w * 2) + cell, cell);
+  }
+}
+
+function drawPierceEntities(b){
+  if(!pierceEntities.length) return;
+  const s = (b.r - b.l) / 1057;
+  const palette = {
+    boss: { fill:'rgba(239,68,68,.18)', stroke:'#f87171', eff:'rgba(248,113,113,.55)' },
+    mob:  { fill:'rgba(245,158,11,.18)', stroke:'#fbbf24', eff:'rgba(251,191,36,.55)' },
+    weak: { fill:'rgba(250,204,21,.28)', stroke:'#fde047', eff:'rgba(253,224,71,.70)' },
+    mine: { fill:'rgba(34,211,238,.28)', stroke:'#22d3ee', eff:'rgba(34,211,238,.60)' }
+  };
+
+  ctx.save();
+  for(const ent of pierceEntities){
+    const col = palette[ent.type];
+    const eff = getPierceEntityEffectiveRadii(ent, b);
+    const isSel = pierceMode && ent.id === pierceSelectedId;
+
+    // キャラ接触半径を加えた実効判定（破線）
+    ctx.save();
+    ctx.setLineDash([8 * s, 6 * s]);
+    ctx.lineWidth = (isSel ? 3.2 : 2.0) * s;
+    ctx.strokeStyle = ent.avoid ? 'rgba(239,68,68,.95)' : col.eff;
+    drawEllipseOrDotPath(ent.x, ent.y, eff.rx, eff.ry, b);
+    ctx.stroke();
+    ctx.restore();
+
+    // 手動配置の本体（実線）
+    ctx.beginPath();
+    ctx.ellipse(ent.x, ent.y, eff.baseRx, eff.baseRy, 0, 0, Math.PI * 2);
+    ctx.fillStyle = ent.avoid ? 'rgba(239,68,68,.32)' : col.fill;
+    ctx.fill();
+    ctx.lineWidth = (isSel ? 4.5 : 2.8) * s;
+    ctx.strokeStyle = isSel ? '#ffffff' : (ent.avoid ? '#ef4444' : col.stroke);
+    ctx.stroke();
+
+    // ラベル
+    ctx.font = `bold ${Math.round(17 * s)}px -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const text = ent.avoid ? `✕${ent.label}` : ent.label;
+    ctx.lineWidth = 4 * s;
+    ctx.strokeStyle = 'rgba(0,0,0,.8)';
+    ctx.strokeText(text, ent.x, ent.y);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(text, ent.x, ent.y);
+  }
+  ctx.restore();
+}
+
+function drawPierceOverlay(b){
+  if(pierceActiveResultIdx < 0 || !pierceResults[pierceActiveResultIdx]) return;
+  const res = pierceResults[pierceActiveResultIdx];
+  if(!res.events || !res.events.length) return;
+  const s = (b.r - b.l) / 1057;
+  ctx.save();
+  res.events.forEach((ev, idx) => {
+    ctx.beginPath();
+    ctx.arc(ev.x, ev.y, 14 * s, 0, Math.PI * 2);
+    ctx.fillStyle = ev.type === 'mine' ? '#06b6d4' : (ev.usedMine ? '#a855f7' : '#f59e0b');
+    ctx.fill();
+    ctx.lineWidth = 2.5 * s;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+    ctx.font = `bold ${Math.round(14 * s)}px -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif`;
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(idx + 1), ev.x, ev.y);
+  });
+  ctx.restore();
+}
+
+// ------------------------------------------
+// 貫通ルート・シミュレーション（単一経路）
+// ------------------------------------------
+function traceRayPathFrom(startX, startY, stepIdx, maxRef, segs){
+  const deg = normalizeStep(stepIdx) * MONST_STEP_DEG;
+  const rad = -deg * Math.PI / 180;
+  let x = startX, y = startY;
+  let dx = Math.cos(rad), dy = Math.sin(rad);
+  const pts = [{ x, y }];
+  for(let k = 0; k < maxRef; k++){
+    const h = findNearestHit(x, y, dx, dy, segs);
+    if(!h) break;
+    pts.push({ x: h.x, y: h.y });
+    const dot = dx * h.nx + dy * h.ny;
+    dx = dx - 2 * dot * h.nx;
+    dy = dy - 2 * dot * h.ny;
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+    x = h.x + h.nx * 0.05;
+    y = h.y + h.ny * 0.05;
+  }
+  const last = findNearestHit(x, y, dx, dy, segs);
+  if(last) pts.push({ x: last.x, y: last.y });
+  else pts.push({ x: x + dx * Math.max(imgW, imgH) * 2, y: y + dy * Math.max(imgW, imgH) * 2 });
+  return pts;
+}
+
+function evaluatePierceTrajectory(pts, preparedEnts, sampleStep, conditions, initMines, recordEvents){
+  const condLen = conditions.length;
+  if(!condLen) return { ok: false, dist: Infinity, events: [] };
+
+  let mines = Math.max(0, Math.min(4, initMines));
+  const pickedMines = new Set();
+  const insideSet = new Set();
+  const events = recordEvents ? [] : null;
+  let condIdx = 0;
+  let totalDist = 0;
+
+  // 始点時点で既に内側にある判定を記録（同一判定内の重複接触を防ぐ）
+  const p0 = pts[0];
+  for(let j = 0; j < preparedEnts.length; j++){
+    const pe = preparedEnts[j];
+    if(isPointInPreparedEntity(p0.x, p0.y, pe)){
+      if(pe.avoid) return { ok: false, dist: Infinity, events: [] };
+      insideSet.add(pe.id);
+      if(pe.type === 'mine' && mines < 4){
+        pickedMines.add(pe.id);
+        mines++;
+        if(events) events.push({ x: p0.x, y: p0.y, type: 'mine', label: pe.label, usedMine: false });
+        if(conditions[condIdx].targetId === pe.id){
+          condIdx++;
+          if(condIdx >= condLen) return { ok: true, dist: 0, events: events || [] };
+        }
+      }
+    }
+  }
+
+  for(let i = 0; i < pts.length - 1; i++){
+    const p1 = pts[i], p2 = pts[i + 1];
+    const segLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    if(segLen < 1e-4) continue;
+
+    // この線分のAABBに交差するエンティティだけを抽出して高速化
+    const segMinX = p1.x < p2.x ? p1.x : p2.x;
+    const segMaxX = p1.x > p2.x ? p1.x : p2.x;
+    const segMinY = p1.y < p2.y ? p1.y : p2.y;
+    const segMaxY = p1.y > p2.y ? p1.y : p2.y;
+
+    const activeMines = [];
+    const activeTargets = [];
+    for(let j = 0; j < preparedEnts.length; j++){
+      const pe = preparedEnts[j];
+      const overlap = !(segMaxX < pe.minX || segMinX > pe.maxX || segMaxY < pe.minY || segMinY > pe.maxY);
+      if(!overlap){
+        insideSet.delete(pe.id);
+        continue;
+      }
+      if(pe.type === 'mine') activeMines.push(pe);
+      else activeTargets.push(pe);
+    }
+
+    if(!activeMines.length && !activeTargets.length){
+      totalDist += segLen;
+      continue;
+    }
+
+    const steps = Math.max(1, Math.ceil(segLen / sampleStep));
+    const ux = (p2.x - p1.x) / steps;
+    const uy = (p2.y - p1.y) / steps;
+    const stepLen = segLen / steps;
+
+    for(let st = 1; st <= steps; st++){
+      const px = p1.x + ux * st;
+      const py = p1.y + uy * st;
+      totalDist += stepLen;
+
+      // 1) 地雷回収（最大4個、同じ地雷は拾い直さない）
+      for(let j = 0; j < activeMines.length; j++){
+        const pe = activeMines[j];
+        if(isPointInPreparedEntity(px, py, pe)){
+          if(pe.avoid) return { ok: false, dist: Infinity, events: [] };
+          if(!insideSet.has(pe.id)){
+            insideSet.add(pe.id);
+            if(!pickedMines.has(pe.id) && mines < 4){
+              pickedMines.add(pe.id);
+              mines++;
+              if(events) events.push({ x: px, y: py, type: 'mine', label: pe.label, usedMine: false });
+              if(conditions[condIdx].targetId === pe.id){
+                condIdx++;
+                if(condIdx >= condLen) return { ok: true, dist: totalDist, events: events || [] };
+              }
+            }
+          }
+        }else{
+          insideSet.delete(pe.id);
+        }
+      }
+
+      // 2) 敵本体・弱点への接触（同じ判定の内側にいる間は重複接触にしない）
+      for(let j = 0; j < activeTargets.length; j++){
+        const pe = activeTargets[j];
+        if(isPointInPreparedEntity(px, py, pe)){
+          if(pe.avoid) return { ok: false, dist: Infinity, events: [] };
+          if(!insideSet.has(pe.id)){
+            insideSet.add(pe.id);
+            const usedMine = mines > 0;
+            if(usedMine) mines--;
+            if(events) events.push({ x: px, y: py, type: pe.type, label: pe.label, usedMine });
+
+            const cond = conditions[condIdx];
+            if(cond.targetId === pe.id && (!cond.requireMine || usedMine)){
+              condIdx++;
+              if(condIdx >= condLen){
+                return { ok: true, dist: totalDist, events: events || [] };
+              }
+            }
+          }
+        }else{
+          insideSet.delete(pe.id);
+        }
+      }
+    }
+  }
+  return { ok: false, dist: Infinity, events: [] };
+}
+
+// ------------------------------------------
+// 1024方向検索＋前後角度×始点9位置の誤差検査
+// ------------------------------------------
+function executePierceRouteSearch(){
+  const b = bounds();
+  const segs = buildColliders(b);
+  const preparedEnts = buildPreparedPierceEntities(b);
+  const s = (b.r - b.l) / 1057;
+  const sampleStep = Math.max(2.5, 4.5 * s);
+
+  const errSteps = Math.max(0, Math.min(8, Number(document.getElementById('pErrStepsInput').value) || 0));
+  const errPx = Math.max(0, Math.min(40, Number(document.getElementById('pErrOffsetInput').value) || 0));
+  const initMines = Math.max(0, Math.min(4, Number(document.getElementById('pInitMinesInput').value) || 0));
+  const off = errPx * s;
+  const diag = off * Math.SQRT1_2;
+  const startOffsets = [
+    [0, 0],
+    [0, -off], [0, off], [-off, 0], [off, 0],
+    [-diag, -diag], [diag, -diag], [-diag, diag], [diag, diag]
+  ];
+  const totalTrials = (errSteps * 2 + 1) * startOffsets.length;
+
+  // Step 1: 1024方向すべてを始点中心で一次探索
+  const basePass = [];
+  for(let step = 0; step < MONST_STEPS; step++){
+    const pts = traceRayPathFrom(cursor.x, cursor.y, step, reflections, segs);
+    const ev = evaluatePierceTrajectory(pts, preparedEnts, sampleStep, pierceConditions, initMines, true);
+    if(ev.ok){
+      basePass.push({ step, dist: ev.dist, events: ev.events });
+    }
+  }
+
+  // Step 2: 誤差検査（前後指定段数の角度 × 始点9位置）
+  const evaluated = basePass.map(cand => {
+    let passCount = 0;
+    for(let ds = -errSteps; ds <= errSteps; ds++){
+      const testStep = normalizeStep(cand.step + ds);
+      for(let oi = 0; oi < startOffsets.length; oi++){
+        const ox = startOffsets[oi][0];
+        const oy = startOffsets[oi][1];
+        const sx = Math.max(b.l + 1, Math.min(b.r - 1, cursor.x + ox));
+        const sy = Math.max(b.t + 1, Math.min(b.b - 1, cursor.y + oy));
+        const pts = traceRayPathFrom(sx, sy, testStep, reflections, segs);
+        const ev = evaluatePierceTrajectory(pts, preparedEnts, sampleStep, pierceConditions, initMines, false);
+        if(ev.ok) passCount++;
+      }
+    }
+    return {
+      step: cand.step,
+      deg: cand.step * MONST_STEP_DEG,
+      passCount,
+      totalTrials,
+      dist: cand.dist,
+      events: cand.events
+    };
+  });
+
+  // 成立数が多い候補を優先、同率なら移動距離が短い候補を優先
+  evaluated.sort((a, b2) => (b2.passCount - a.passCount) || (a.dist - b2.dist));
+  pierceResults = evaluated.slice(0, 30);
+  pierceActiveResultIdx = pierceResults.length ? 0 : -1;
+
+  if(pierceResults.length){
+    applyPierceResult(0);
+    pSearchSummary.textContent = `1024方向中 ${basePass.length}件ヒット（最大成立 ${pierceResults[0].passCount}/${totalTrials}）`;
+    showMenuToast('貫通ルート検出：', `${basePass.length}件 / 最有力 No.${pierceResults[0].step}`, true);
+  }else{
+    pSearchSummary.textContent = '1024方向すべてで条件を満たす経路が見つかりませんでした';
+    showMenuToast('貫通ルート検索：', '該当ルートなし', 'warn');
+    draw();
+  }
+  renderPierceResults();
+  openPierceModal();
+}
+
+function runPierceRouteSearch(){
+  if(stage.hidden || !imgW){ alert('先に画像を選択してください。'); return; }
+  if(!pierceConditions.length){
+    alert('先に「条件・誤差」から達成条件を1つ以上追加してください。');
+    openPierceModal();
+    return;
+  }
+  const prevTop = pSearchRunBtn.textContent;
+  const prevModal = pModalRunBtn.textContent;
+  pSearchRunBtn.textContent = '検索中...';
+  pModalRunBtn.textContent = '検索中...';
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      try{
+        executePierceRouteSearch();
+      }finally{
+        pSearchRunBtn.textContent = prevTop;
+        pModalRunBtn.textContent = prevModal;
+      }
+    }, 16);
+  });
+}
+
+function applyPierceResult(idx){
+  if(!pierceResults[idx]) return;
+  pierceActiveResultIdx = idx;
+  setAngleStep(pierceResults[idx].step);
+  updateAngleUI();
+  renderPierceResults();
+  draw();
+}
+
+function renderPierceResults(){
+  pResultList.textContent = '';
+  if(!pierceResults.length){
+    pResultList.innerHTML = '<div style="font-size:12px;color:var(--text-sub)">候補はありません</div>';
+    return;
+  }
+  pierceResults.forEach((r, idx) => {
+    const row = document.createElement('div');
+    row.className = 'pierceResultItem' + (idx === pierceActiveResultIdx ? ' active' : '');
+    row.innerHTML = `
+      <div class="pierceResultMeta">
+        <span class="pierceResultMain">#${idx + 1} No.${r.step}（${r.deg.toFixed(2)}°）</span>
+        <span class="pierceResultSub">誤差成立: ${r.passCount}/${r.totalTrials} ／ 移動距離: ${Math.round(r.dist)}px</span>
+      </div>
+      <span style="font-size:11px;color:#d8b4fe;font-weight:700">適用</span>
+    `;
+    row.addEventListener('click', () => {
+      applyPierceResult(idx);
+      closePierceModal();
+    });
+    pResultList.appendChild(row);
+  });
+}
+
+function refreshPierceCondUI(){
+  const prevVal = pCondTargetSelect.value;
+  pCondTargetSelect.textContent = '';
+  for(const ent of pierceEntities){
+    const opt = document.createElement('option');
+    opt.value = String(ent.id);
+    opt.textContent = ent.label + (ent.avoid ? ' [避ける]' : '');
+    pCondTargetSelect.appendChild(opt);
+  }
+  if(prevVal && pierceEntities.some(e => String(e.id) === prevVal)){
+    pCondTargetSelect.value = prevVal;
+  }
+
+  pCondList.textContent = '';
+  if(!pierceConditions.length){
+    pCondList.innerHTML = '<div style="font-size:11.5px;color:var(--text-sub)">条件を追加してください（例：地雷1回収 → 弱点1を地雷所持ヒット）</div>';
+    return;
+  }
+  pierceConditions.forEach((c, idx) => {
+    const ent = pierceEntities.find(e => e.id === c.targetId);
+    const item = document.createElement('div');
+    item.className = 'pierceCondItem';
+    const modeLabel = (ent && ent.type === 'mine') ? '回収' : (c.requireMine ? '地雷所持ヒット' : '通常接触');
+    const left = document.createElement('span');
+    left.innerHTML = `${idx + 1}. <b>${ent ? ent.label : '不明'}</b>（${modeLabel}）`;
+    item.appendChild(left);
+
+    const acts = document.createElement('div');
+    acts.className = 'pierceCondActions';
+
+    const up = document.createElement('button');
+    up.type = 'button'; up.textContent = '↑';
+    up.disabled = idx === 0;
+    up.onclick = () => {
+      if(idx > 0){
+        [pierceConditions[idx - 1], pierceConditions[idx]] = [pierceConditions[idx], pierceConditions[idx - 1]];
+        refreshPierceCondUI();
+      }
+    };
+
+    const down = document.createElement('button');
+    down.type = 'button'; down.textContent = '↓';
+    down.disabled = idx === pierceConditions.length - 1;
+    down.onclick = () => {
+      if(idx < pierceConditions.length - 1){
+        [pierceConditions[idx + 1], pierceConditions[idx]] = [pierceConditions[idx], pierceConditions[idx + 1]];
+        refreshPierceCondUI();
+      }
+    };
+
+    const del = document.createElement('button');
+    del.type = 'button'; del.textContent = '削除';
+    del.onclick = () => {
+      pierceConditions = pierceConditions.filter(x => x.id !== c.id);
+      refreshPierceCondUI();
+    };
+
+    acts.append(up, down, del);
+    item.appendChild(acts);
+    pCondList.appendChild(item);
+  });
+}
+
+function openPierceModal(){
+  refreshPierceCondUI();
+  renderPierceResults();
+  pierceModal.classList.add('open');
+  pierceModal.setAttribute('aria-hidden', 'false');
+}
+function closePierceModal(){
+  pierceModal.classList.remove('open');
+  pierceModal.setAttribute('aria-hidden', 'true');
+}
+
+// ------------------------------------------
+// ポインタ・ピンチ操作（貫通検索モード中）
+// ------------------------------------------
+function hitTestPierceEntity(p){
+  const b = bounds();
+  const s = (b.r - b.l) / 1057;
+  const minTouch = 28 * s;
+  for(let i = pierceEntities.length - 1; i >= 0; i--){
+    const ent = pierceEntities[i];
+    const eff = getPierceEntityEffectiveRadii(ent, b);
+    const rx = Math.max(eff.baseRx, minTouch);
+    const ry = Math.max(eff.baseRy, minTouch);
+    const dx = (p.x - ent.x) / rx;
+    const dy = (p.y - ent.y) / ry;
+    if(dx * dx + dy * dy <= 1.2) return ent;
+  }
+  return null;
+}
+
+function handlePiercePointerDown(e, p){
+  if(piercePinchActive) return;
+  const hit = hitTestPierceEntity(p);
+  if(hit){
+    pierceSelectedId = hit.id;
+    pierceDraggingId = hit.id;
+    pierceDragOffsetX = p.x - hit.x;
+    pierceDragOffsetY = p.y - hit.y;
+    pierceDragSnap = { id: hit.id, x: hit.x, y: hit.y, time: Date.now() };
+    piercePanActive = false;
+    piercePanPointerId = null;
+    updatePierceSelectedUI();
+    draw();
+  }else if(zoomScale > 1.01){
+    pierceDraggingId = null;
+    pierceDragSnap = null;
+    piercePanActive = true;
+    piercePanPointerId = e.pointerId;
+    piercePanStartX = e.clientX;
+    piercePanStartY = e.clientY;
+    piercePanBaseX = panX;
+    piercePanBaseY = panY;
+    piercePanMoved = false;
+  }else{
+    pierceSelectedId = null;
+    pierceDraggingId = null;
+    pierceDragSnap = null;
+    updatePierceSelectedUI();
+    draw();
+  }
+  e.preventDefault();
+}
+
+function handlePiercePointerMove(e){
+  if(piercePinchActive) return;
+  if(piercePanActive && e.pointerId === piercePanPointerId){
+    const dx = e.clientX - piercePanStartX;
+    const dy = e.clientY - piercePanStartY;
+    if(Math.hypot(dx, dy) > 4) piercePanMoved = true;
+    panX = piercePanBaseX + dx;
+    panY = piercePanBaseY + dy;
+    clampBlockPan();
+    applyStageTransform();
+    updatePierceZoomBadge();
+    e.preventDefault();
+    return;
+  }
+  if(pierceDraggingId === null) return;
+  const ent = pierceEntities.find(x => x.id === pierceDraggingId);
+  if(!ent) return;
+  const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  const p = pos(events[events.length - 1]);
+  ent.x = Math.max(0, Math.min(imgW, p.x - pierceDragOffsetX));
+  ent.y = Math.max(0, Math.min(imgH, p.y - pierceDragOffsetY));
+  draw();
+  e.preventDefault();
+}
+
+function handlePiercePointerUp(e){
+  if(piercePanActive && (!e || e.pointerId === piercePanPointerId)){
+    const wasTap = !piercePanMoved;
+    piercePanActive = false;
+    piercePanPointerId = null;
+    piercePanMoved = false;
+    if(wasTap){
+      pierceSelectedId = null;
+      updatePierceSelectedUI();
+      draw();
+    }
+    return;
+  }
+  pierceDraggingId = null;
+  pierceDragSnap = null;
+}
+
+function handlePierceTouchStart(e){
+  if(e.touches.length >= 2){
+    if(pierceDragSnap && (Date.now() - pierceDragSnap.time) < 280){
+      const ent = pierceEntities.find(x => x.id === pierceDragSnap.id);
+      if(ent){ ent.x = pierceDragSnap.x; ent.y = pierceDragSnap.y; }
+    }
+    piercePinchActive = true;
+    pierceDraggingId = null;
+    pierceDragSnap = null;
+    piercePanActive = false;
+    piercePanPointerId = null;
+    zoomStartDist = touchDist(e.touches[0], e.touches[1]);
+    zoomStartScale = zoomScale;
+    const mid = touchMid(e.touches[0], e.touches[1]);
+    pinchStartMidX = mid.x; pinchStartMidY = mid.y;
+    pinchBasePanX = panX; pinchBasePanY = panY;
+    draw();
+  }
+}
+
+function handlePierceTouchMove(e){
+  if(piercePinchActive && e.touches.length >= 2 && zoomStartDist > 0){
+    const d = touchDist(e.touches[0], e.touches[1]);
+    const mid = touchMid(e.touches[0], e.touches[1]);
+    const nextScale = Math.max(1, Math.min(4, zoomStartScale * d / zoomStartDist));
+    const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+    const ratio = nextScale / zoomStartScale;
+    zoomScale = nextScale;
+    panX = (mid.x - cx) - ((pinchStartMidX - cx) - pinchBasePanX) * ratio;
+    panY = (mid.y - cy) - ((pinchStartMidY - cy) - pinchBasePanY) * ratio;
+    if(zoomScale <= 1.005){ zoomScale = 1; panX = 0; panY = 0; } else clampBlockPan();
+    applyStageTransform();
+    updatePierceZoomBadge();
+    requestAnimationFrame(updateBarScale);
+  }
+}
+
+function handlePierceTouchEnd(e){
+  if(e.touches.length === 0){
+    piercePinchActive = false;
+    piercePanActive = false;
+    piercePanPointerId = null;
+  }
+}
+
+// ------------------------------------------
+// UIイベント紐付け
+// ------------------------------------------
+pierceBtn.addEventListener('click', () => {
+  if(stage.hidden || !imgW || !imgH){ alert('先に画像を選択してください。'); return; }
+  setPierceMode(!pierceMode);
+});
+document.getElementById('pAddBoss').addEventListener('click', () => addPierceEntity('boss'));
+document.getElementById('pAddMob').addEventListener('click', () => addPierceEntity('mob'));
+document.getElementById('pAddWeak').addEventListener('click', () => addPierceEntity('weak'));
+document.getElementById('pAddInnerWeak').addEventListener('click', () => addPierceEntity('innerWeak'));
+document.getElementById('pAddMine').addEventListener('click', () => addPierceEntity('mine'));
+document.getElementById('pDelSelBtn').addEventListener('click', () => {
+  if(pierceSelectedId !== null) removePierceEntity(pierceSelectedId);
+  else if(pierceEntities.length) removePierceEntity(pierceEntities[pierceEntities.length - 1].id);
+});
+document.getElementById('pClearBtn').addEventListener('click', () => {
+  if(!pierceEntities.length && !pierceResults.length) return;
+  pierceEntities = [];
+  pierceConditions = [];
+  pierceResults = [];
+  pierceSelectedId = null;
+  pierceActiveResultIdx = -1;
+  pSearchSummary.textContent = '未検索';
+  updatePierceBadge();
+  updatePierceSelectedUI();
+  refreshPierceCondUI();
+  draw();
+});
+document.getElementById('pDoneBtn').addEventListener('click', () => setPierceMode(false));
+document.getElementById('pCondOpenBtn').addEventListener('click', openPierceModal);
+document.getElementById('pModalCloseBtn').addEventListener('click', closePierceModal);
+pierceModal.addEventListener('click', e => { if(e.target === pierceModal) closePierceModal(); });
+pSearchRunBtn.addEventListener('click', runPierceRouteSearch);
+pModalRunBtn.addEventListener('click', runPierceRouteSearch);
+document.getElementById('pClearResultBtn').addEventListener('click', () => {
+  pierceActiveResultIdx = -1;
+  renderPierceResults();
+  draw();
+});
+pierceZoomResetBtn.addEventListener('click', () => { resetStageZoom(); updatePierceZoomBadge(); });
+pierceDotModeBtn.addEventListener('click', () => {
+  pierceDotApprox = !pierceDotApprox;
+  pierceDotModeBtn.textContent = pierceDotApprox ? '近似:ドット円' : '近似:円楕円';
+  pierceDotModeBtn.classList.toggle('is-dot', pierceDotApprox);
+  draw();
+});
+document.getElementById('pCondAddBtn').addEventListener('click', () => {
+  const tid = Number(pCondTargetSelect.value);
+  if(!tid) return;
+  const ent = pierceEntities.find(e => e.id === tid);
+  const reqMine = (ent && ent.type !== 'mine') && (pCondMineMode.value === 'withMine');
+  pierceConditions.push({ id: pierceNextCondId++, targetId: tid, requireMine: reqMine });
+  refreshPierceCondUI();
+});
+pRxSlider.addEventListener('input', () => {
+  const ent = pierceEntities.find(e => e.id === pierceSelectedId);
+  if(!ent || ent.type === 'mine') return;
+  const s = (bounds().r - bounds().l) / 1057;
+  ent.rx = Number(pRxSlider.value) * s;
+  draw();
+});
+pRySlider.addEventListener('input', () => {
+  const ent = pierceEntities.find(e => e.id === pierceSelectedId);
+  if(!ent || ent.type === 'mine') return;
+  const s = (bounds().r - bounds().l) / 1057;
+  ent.ry = Number(pRySlider.value) * s;
+  draw();
+});
+pCircleSyncBtn.addEventListener('click', () => {
+  const ent = pierceEntities.find(e => e.id === pierceSelectedId);
+  if(!ent || ent.type === 'mine') return;
+  ent.ry = ent.rx;
+  updatePierceSelectedUI();
+  draw();
+});
+pAvoidToggleBtn.addEventListener('click', () => {
+  const ent = pierceEntities.find(e => e.id === pierceSelectedId);
+  if(!ent) return;
+  ent.avoid = !ent.avoid;
+  updatePierceSelectedUI();
+  refreshPierceCondUI();
+  draw();
+});
+
 </script>
 </body>
 </html>
