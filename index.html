@@ -3688,19 +3688,143 @@ requestAnimationFrame(updateBarScale);
  }
 })();
 
-// Voice Control gesture generator
-const voiceGestureTemplateB64="YnBsaXN0MDDUAQIDBAUGBwpYJHZlcnNpb25ZJGFyY2hpdmVyVCR0b3BYJG9iamVjdHMSAAGGoF8QD05TS2V5ZWRBcmNoaXZlctEICVRyb290gAGvECULDBUdKCkqKzEyNzg+Q0lKS01XXWBhZ2hpc3l8fYOEjpKWl5ydVSRudWxs1A0ODxAREhMUViRjbGFzc1lBbGxFdmVudHNXVmVyc2lvbl8QF0FyZVBvaW50c0RldmljZVJlbGF0aXZlgCSAAoAjCNIWDRccWk5TLm9iamVjdHOkGBkaG4ADgBGAGIAegCLTHhYNHyMnV05TLmtleXOjICEigASABYAGoyQlJoAHgA2AD4AQV0ZpbmdlcnNWRm9yY2VzVFRpbWXTHhYNLC4woS2ACKEvgAmADBAB0zMNNDU2MVtOUy5wb2ludHZhbFpOUy5zcGVjaWFsgAqAC18QKHsxODYuMzMzMzMzMzMzMzMzMzEsIDM3Mi4zMzMzMzMzMzMzMzMzMX3SOTo7PFokY2xhc3NuYW1lWCRjbGFzc2VzV05TVmFsdWWiOz1YTlNPYmplY3TSOTo/QF8QE05TTXV0YWJsZURpY3Rpb25hcnmjQUI9XxATTlNNdXRhYmxlRGljdGlvbmFyeVxOU0RpY3Rpb25hcnnTHhYNREYwoS2ACKFHgA6ADCIAAAAAI0HIQj0TBh5g0jk6QkyiQj3THhYNTlInoyAhIoAEgAWABqNTVFWAEoAVgBeAENMeFg1YWjChLYAIoVuAE4AM0zMNNF42MYAUgAtfECh7MTg2LjMzMzMzMzMzMzMzMzMxLCAzNzIuMzMzMzMzMzMzMzMzMzF90x4WDWJkMKEtgAihZYAWgAwiP4AAACNByEI9EwiRl9MeFg1qbiejICEigASABYAGo29wcYAZgByAHYAQ0x4WDXR2MKEtgAihd4AagAzTMw00ejYxgBuAC18QGXsxOTcsIDQ3My4zMzMzMzMzMzMzMzMzMX3THhYNfoAwoS2ACKFlgBaADCNByEI9Ewn3+dMeFg2FiSejICEigASABYAGo4qLjIAfgCCAIYAQ0x4WDY+QMKCggAzTHhYNk5QwoKCADCNByEI9EwoBHdI5OpiZXk5TTXV0YWJsZVJlcGxheWFibGVHZXN0dXJlo6ChPV8QGkFYTXV0YWJsZVJlcGxheWFibGVHZXN0dXJlXxATQVhSZXBsYXlhYmxlR2VzdHVyZQAIABEAGgAkACkAMgA3AEkATABRAFMAewCBAIoAkQCbAKMAvQC/AMEAwwDEAMkA1ADZANsA3QDfAOEA4wDqAPIA9gD4APoA/AEAAQIBBAEGAQgBEAEXARwBIwElAScBKQErAS0BLwE2AUIBTQFPAVEBfAGBAYwBlQGdAaABqQGuAcQByAHeAesB8gH0AfYB+AH6AfwCAQIKAg8CEgIZAh0CHwIhAiMCJwIpAisCLQIvAjYCOAI6AjwCPgJAAkcCSQJLAnYCfQJ/AoECgwKFAocCjAKVApwCoAKiAqQCpgKqAqwCrgKwArICuQK7Ar0CvwLBAsMCygLMAs4C6gLxAvMC9QL3AvkC+wMEAwsDDwMRAxMDFQMZAxsDHQMfAyEDKAMpAyoDLAMzAzQDNQM3A0ADRQNUA1gDZwNvA4ADhQOiA6YDwwAAAAAAAAIBAAAAAAAAAKIAAAAAAAAAAAAAAAAAAAPZ";
-const voiceGesturePoints=[
- {offset:340,length:40,x:186.33333333333331,y:372.33333333333331},
- {offset:590,length:40,x:186.33333333333331,y:372.33333333333331},
- {offset:721,length:25,x:197,y:473.33333333333331}
-];
-const voiceGestureTimes=[
- {offset:514,value:813988390.047802},
- {offset:653,value:813988390.066943},
- {offset:764,value:813988390.07788},
- {offset:824,value:813988390.078159}
-];
+// Voice Control gesture generator (動的 bplist00 エンコーダ)
+const voiceGestureBasePoint={x:186.33333333333331,y:372.33333333333331};
+const voiceGestureBaseTime=813988390.047802;
+const voiceGestureTimeRatios=[0, 0.6305299996705867, 0.9908093685146754, 1];
+
+function encodeBplist00(rootObj){
+ const objects=[];
+ const strMap=new Map();
+ const intMap=new Map();
+
+ function addObj(node){
+  if(node.t==='str'){
+   if(strMap.has(node.v))return strMap.get(node.v);
+   const id=objects.length;objects.push(node);strMap.set(node.v,id);return id;
+  }
+  if(node.t==='int'){
+   if(intMap.has(node.v))return intMap.get(node.v);
+   const id=objects.length;objects.push(node);intMap.set(node.v,id);return id;
+  }
+  const id=objects.length;objects.push(node);return id;
+ }
+
+ function flatten(val){
+  if(val&&typeof val==='object'&&val.__type){
+   if(val.__type==='uid')return addObj({t:'uid',v:val.v});
+   if(val.__type==='f32')return addObj({t:'f32',v:val.v});
+   if(val.__type==='f64')return addObj({t:'f64',v:val.v});
+   if(val.__type==='int')return addObj({t:'int',v:val.v});
+  }
+  if(typeof val==='boolean')return addObj({t:'bool',v:val});
+  if(typeof val==='string')return addObj({t:'str',v:val});
+  if(Array.isArray(val)){
+   const id=objects.length;
+   const node={t:'arr',items:[]};
+   objects.push(node);
+   node.items=val.map(flatten);
+   return id;
+  }
+  if(val&&typeof val==='object'){
+   const id=objects.length;
+   const node={t:'dict',keys:[],vals:[]};
+   objects.push(node);
+   for(const [k,v] of Object.entries(val)){
+    node.keys.push(flatten(k));
+    node.vals.push(flatten(v));
+   }
+   return id;
+  }
+  throw new Error('未対応のbplistデータ型です');
+ }
+
+ flatten(rootObj);
+
+ const objRefSize=objects.length<256?1:2;
+ const chunks=[new Uint8Array([0x62,0x70,0x6c,0x69,0x73,0x74,0x30,0x30])];
+ let cursor=8;
+ const offsets=new Array(objects.length);
+
+ function pushBytes(arr){
+  const u8=arr instanceof Uint8Array?arr:new Uint8Array(arr);
+  chunks.push(u8);
+  cursor+=u8.length;
+ }
+ function pushMarkerAndCount(hiNibble,count){
+  if(count<15)pushBytes([(hiNibble<<4)|count]);
+  else if(count<256)pushBytes([(hiNibble<<4)|0x0f,0x10,count]);
+  else pushBytes([(hiNibble<<4)|0x0f,0x11,(count>>8)&0xff,count&0xff]);
+ }
+ function pushRef(ref){
+  if(objRefSize===1)pushBytes([ref&0xff]);
+  else pushBytes([(ref>>8)&0xff,ref&0xff]);
+ }
+
+ for(let i=0;i<objects.length;i++){
+  offsets[i]=cursor;
+  const o=objects[i];
+  if(o.t==='bool'){
+   pushBytes([o.v?0x09:0x08]);
+  }else if(o.t==='int'){
+   const v=o.v;
+   if(v>=0&&v<=0xff)pushBytes([0x10,v]);
+   else if(v>=0&&v<=0xffff)pushBytes([0x11,(v>>8)&0xff,v&0xff]);
+   else{
+    const buf=new ArrayBuffer(5),dv=new DataView(buf);
+    dv.setUint8(0,0x12);dv.setInt32(1,v,false);
+    pushBytes(new Uint8Array(buf));
+   }
+  }else if(o.t==='f32'){
+   const buf=new ArrayBuffer(5),dv=new DataView(buf);
+   dv.setUint8(0,0x22);dv.setFloat32(1,o.v,false);
+   pushBytes(new Uint8Array(buf));
+  }else if(o.t==='f64'){
+   const buf=new ArrayBuffer(9),dv=new DataView(buf);
+   dv.setUint8(0,0x23);dv.setFloat64(1,o.v,false);
+   pushBytes(new Uint8Array(buf));
+  }else if(o.t==='uid'){
+   if(o.v<=0xff)pushBytes([0x80,o.v]);
+   else pushBytes([0x81,(o.v>>8)&0xff,o.v&0xff]);
+  }else if(o.t==='str'){
+   const encoded=new TextEncoder().encode(o.v);
+   pushMarkerAndCount(0x5,encoded.length);
+   pushBytes(encoded);
+  }else if(o.t==='arr'){
+   pushMarkerAndCount(0xa,o.items.length);
+   for(const ref of o.items)pushRef(ref);
+  }else if(o.t==='dict'){
+   pushMarkerAndCount(0xd,o.keys.length);
+   for(const kRef of o.keys)pushRef(kRef);
+   for(const vRef of o.vals)pushRef(vRef);
+  }
+ }
+
+ const offsetTableOffset=cursor;
+ const offsetIntSize=offsetTableOffset<256?1:(offsetTableOffset<65536?2:4);
+ const offsetTable=new Uint8Array(objects.length*offsetIntSize);
+ const otView=new DataView(offsetTable.buffer);
+ for(let i=0;i<objects.length;i++){
+  if(offsetIntSize===1)otView.setUint8(i,offsets[i]);
+  else if(offsetIntSize===2)otView.setUint16(i*2,offsets[i],false);
+  else otView.setUint32(i*4,offsets[i],false);
+ }
+ pushBytes(offsetTable);
+
+ const trailer=new Uint8Array(32);
+ const trView=new DataView(trailer.buffer);
+ trView.setUint8(6,offsetIntSize);
+ trView.setUint8(7,objRefSize);
+ trView.setUint32(12,objects.length,false);
+ trView.setUint32(20,0,false);
+ trView.setUint32(28,offsetTableOffset,false);
+ pushBytes(trailer);
+
+ const total=new Uint8Array(cursor);
+ let pos=0;
+ for(const c of chunks){total.set(c,pos);pos+=c.length;}
+ return total;
+}
 const voiceSystemVersion={"BuildID":"6796342C-8182-11F1-8827-B441815BB6CF","ProductBuildVersion":"23G71","ProductCopyright":"1983-2026 Apple Inc.","ProductName":"iPhone OS","ProductVersion":"26.6","SystemImageID":"030E38C0-7ACA-4CEF-B3C1-24F7AB4354A2"};
 const voiceModal=document.getElementById('voiceModal');
 let voiceFileNameEdited=false;
@@ -3789,11 +3913,10 @@ function voiceXmlEscape(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'
 function voiceDataToBase64(bytes){let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));return btoa(bin)}
 
 function makeVoiceGesture(lengthPx,durationSec,deviceScale,targetPullAngle=pullAngle){
- const bytes=Uint8Array.from(atob(voiceGestureTemplateB64),c=>c.charCodeAt(0));
  const target=targetPullAngle-Math.PI;
- const baseX=voiceGesturePoints[0].x,baseY=voiceGesturePoints[0].y;
- const x1=Math.round(baseX*deviceScale)/deviceScale;
- const y1=Math.round(baseY*deviceScale)/deviceScale;
+ const x1=Math.round(voiceGestureBasePoint.x*deviceScale)/deviceScale;
+ const y1=Math.round(voiceGestureBasePoint.y*deviceScale)/deviceScale;
+
  let best=null;
  const targetR=lengthPx*deviceScale;
  const minR=Math.max(10,Math.floor(targetR*0.7));
@@ -3807,30 +3930,75 @@ function makeVoiceGesture(lengthPx,durationSec,deviceScale,targetPullAngle=pullA
   const score=diff*10000+lengthPenalty*0.1;
   const testX=x1+ix/deviceScale;
   const testY=y1+iy/deviceScale;
-  let content=`{${testX.toFixed(5)}, ${testY.toFixed(5)}}`.replace(/(\.\d*?[1-9])0+}/,'$1}').replace(/\.0+}/,'}');
-  if(content.length<=voiceGesturePoints[2].length&&(!best||score<best.score)){
-   best={x:testX,y:testY,content,score};
+  if(!best||score<best.score){
+   best={x:testX,y:testY,score};
   }
  }
  if(!best)throw new Error('指定角度に近い座標を生成できません');
- const coords=[{x:x1,y:y1},{x:x1,y:y1},{x:best.x,y:best.y}];
- voiceGesturePoints.forEach((p,i)=>{
-  const q=coords[i];
-  let content=i===2?best.content:'';
-  if(i!==2){
-   for(let digits=6;digits>=0;digits--){
-    const candidate=`{${q.x.toFixed(digits)}, ${q.y.toFixed(digits)}}`;
-    if(candidate.length<=p.length){content=candidate;break;}
-   }
-  }
-  if(!content)throw new Error('座標を元データの領域内に格納できません');
-  const padded=content.slice(0,-1)+' '.repeat(p.length-content.length)+'}';
-  bytes.set(new TextEncoder().encode(padded),p.offset);
- });
- const t0=voiceGestureTimes[0].value,tLast=voiceGestureTimes[voiceGestureTimes.length-1].value;
- const factor=durationSec/Math.max(.001,tLast-t0);
- const view=new DataView(bytes.buffer);
- voiceGestureTimes.forEach(t=>view.setFloat64(t.offset,t0+(t.value-t0)*factor,false));
+
+ const fmtCoord=n=>Number(n.toFixed(6)).toString();
+ const p1Str=`{${fmtCoord(x1)}, ${fmtCoord(y1)}}`;
+ const p2Str=`{${fmtCoord(best.x)}, ${fmtCoord(best.y)}}`;
+
+ const t0=voiceGestureBaseTime;
+ const times=voiceGestureTimeRatios.map(r=>t0+durationSec*r);
+
+ const UID=v=>({__type:'uid',v});
+ const INT=v=>({__type:'int',v});
+ const F32=v=>({__type:'f32',v});
+ const F64=v=>({__type:'f64',v});
+
+ const archive={
+  '$version':INT(100000),
+  '$archiver':'NSKeyedArchiver',
+  '$top':{'root':UID(1)},
+  '$objects':[
+   '$null',
+   {'$class':UID(36),'AllEvents':UID(2),'Version':UID(35),'ArePointsDeviceRelative':false},
+   {'$class':UID(34),'NS.objects':[UID(3),UID(17),UID(24),UID(30)]},
+
+   {'$class':UID(16),'NS.keys':[UID(4),UID(5),UID(6)],'NS.objects':[UID(7),UID(13),UID(15)]},
+   'Fingers',
+   'Forces',
+   'Time',
+   {'$class':UID(12),'NS.keys':[UID(8)],'NS.objects':[UID(9)]},
+   INT(1),
+   {'$class':UID(11),'NS.pointval':UID(10),'NS.special':INT(1)},
+   p1Str,
+   {'$classname':'NSValue','$classes':['NSValue','NSObject']},
+   {'$classname':'NSMutableDictionary','$classes':['NSMutableDictionary','NSDictionary','NSObject']},
+   {'$class':UID(12),'NS.keys':[UID(8)],'NS.objects':[UID(14)]},
+   F32(0.0),
+   F64(times[0]),
+   {'$classname':'NSDictionary','$classes':['NSDictionary','NSObject']},
+
+   {'$class':UID(16),'NS.keys':[UID(4),UID(5),UID(6)],'NS.objects':[UID(18),UID(21),UID(23)]},
+   {'$class':UID(12),'NS.keys':[UID(8)],'NS.objects':[UID(19)]},
+   {'$class':UID(11),'NS.pointval':UID(20),'NS.special':INT(1)},
+   p1Str,
+   {'$class':UID(12),'NS.keys':[UID(8)],'NS.objects':[UID(22)]},
+   F32(1.0),
+   F64(times[1]),
+
+   {'$class':UID(16),'NS.keys':[UID(4),UID(5),UID(6)],'NS.objects':[UID(25),UID(28),UID(29)]},
+   {'$class':UID(12),'NS.keys':[UID(8)],'NS.objects':[UID(26)]},
+   {'$class':UID(11),'NS.pointval':UID(27),'NS.special':INT(1)},
+   p2Str,
+   {'$class':UID(12),'NS.keys':[UID(8)],'NS.objects':[UID(22)]},
+   F64(times[2]),
+
+   {'$class':UID(16),'NS.keys':[UID(4),UID(5),UID(6)],'NS.objects':[UID(31),UID(32),UID(33)]},
+   {'$class':UID(12),'NS.keys':[],'NS.objects':[]},
+   {'$class':UID(12),'NS.keys':[],'NS.objects':[]},
+   F64(times[3]),
+
+   {'$classname':'NSMutableArray','$classes':['NSMutableArray','NSArray','NSObject']},
+   '1.6',
+   {'$classname':'AXMutableReplayableGesture','$classes':['AXMutableReplayableGesture','AXReplayableGesture','NSObject']}
+  ]
+ };
+
+ const bytes=encodeBplist00(archive);
  return voiceDataToBase64(bytes);
 }
 
